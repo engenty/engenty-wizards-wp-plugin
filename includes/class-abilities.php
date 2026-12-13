@@ -2,7 +2,8 @@
 /**
  * What a wizard may do while it thinks on this site, as WordPress abilities: read a public web page,
  * call a public HTTP API. The AI Client hands them to the model as functions (`using_abilities`);
- * `Engenty_Think` runs the calls and feeds the answers back. They answer only while a step thinks.
+ * `Engenty_Think` runs the calls and feeds the answers back. Calling an API answers only while a step
+ * thinks; reading a page also for agents (engenty goose) while the wizards' tools are on.
  *
  * @package engenty-wizards
  */
@@ -91,8 +92,16 @@ class Engenty_Abilities {
 					'required'   => array( 'url' ),
 				),
 				'execute_callback'    => array( __CLASS__, 'fetch' ),
-				'permission_callback' => array( __CLASS__, 'allowed' ),
-				'meta'                => array( 'show_in_rest' => false ),
+				'permission_callback' => array( __CLASS__, 'fetch_allowed' ),
+				// Only reads: an agent of engenty goose may get it as well, for visitors too.
+				'meta'                => array(
+					'show_in_rest' => false,
+					'annotations'  => array(
+						'readonly'    => true,
+						'destructive' => false,
+					),
+					'visitors'     => true,
+				),
 			)
 		);
 		wp_register_ability(
@@ -131,6 +140,16 @@ class Engenty_Abilities {
 	 */
 	public static function allowed() {
 		return self::$open;
+	}
+
+	/**
+	 * Reading a page: while a step thinks, and for the agents an admin gives it to while the wizards'
+	 * tools are on (settings: local tools). Calling an API stays with the wizards: it can change things.
+	 *
+	 * @return bool
+	 */
+	public static function fetch_allowed() {
+		return self::$open || Engenty_Think::abilities_on();
 	}
 
 	/**
