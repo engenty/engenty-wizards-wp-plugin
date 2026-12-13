@@ -1,0 +1,8 @@
+/* The runner in an agent's answer: the frame is its page, no margins of a website around it. */
+html,
+body { margin: 0; padding: 0; background: transparent; }
+*,
+*::before,
+*::after { box-sizing: border-box; }
+body .engenty-runner--inline { margin: 0; padding: 0 16px; overflow-x: hidden; }
+body .engenty-runner .en-run { max-width: none; }
