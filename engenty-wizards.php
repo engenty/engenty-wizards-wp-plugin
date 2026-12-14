@@ -45,6 +45,8 @@ require_once ENGENTY_WIZARDS_DIR . 'includes/class-abilities.php';
 require_once ENGENTY_WIZARDS_DIR . 'includes/class-think.php';
 require_once ENGENTY_WIZARDS_DIR . 'includes/class-step-error.php';
 require_once ENGENTY_WIZARDS_DIR . 'includes/class-runs.php';
+require_once ENGENTY_WIZARDS_DIR . 'includes/class-agent-apps.php';
+require_once ENGENTY_WIZARDS_DIR . 'includes/class-agent-knowledge.php';
 require_once ENGENTY_WIZARDS_DIR . 'includes/class-downloads.php';
 require_once ENGENTY_WIZARDS_DIR . 'includes/class-embed.php';
 require_once ENGENTY_WIZARDS_DIR . 'includes/class-rest.php';
@@ -87,6 +89,8 @@ add_action(
 		Engenty_Packages::init();
 		Engenty_Abilities::init();
 		Engenty_Runs::init();
+		Engenty_Agent_Apps::init();
+		Engenty_Agent_Knowledge::init();
 		Engenty_Embed::init();
 		Engenty_Rest::init();
 		Engenty_Admin::init();

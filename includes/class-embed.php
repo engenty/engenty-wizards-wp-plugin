@@ -126,16 +126,23 @@ class Engenty_Embed {
 		wp_enqueue_script( 'engenty-runner', ENGENTY_WIZARDS_URL . 'build/runner.js', $meta['dependencies'], $meta['version'], true );
 		wp_add_inline_script(
 			'engenty-runner',
-			'window.engentyRunner = ' . wp_json_encode(
-				array(
-					'rest'     => esc_url_raw( rest_url( 'engenty/v1' ) ),
-					'lang'     => str_starts_with( get_locale(), 'de' ) ? 'de' : 'en',
-					'provider' => Engenty_Think::provider()['name'] ?? null,
-					'privacy'  => (string) get_privacy_policy_url(),
-					'site'     => wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ),
-				)
-			) . ';',
+			'window.engentyRunner = ' . wp_json_encode( self::runner_boot() ) . ';',
 			'before'
+		);
+	}
+
+	/**
+	 * What the runner learns of the site: its routes, language, AI provider, privacy page, name.
+	 *
+	 * @return array
+	 */
+	public static function runner_boot() {
+		return array(
+			'rest'     => esc_url_raw( rest_url( 'engenty/v1' ) ),
+			'lang'     => str_starts_with( get_locale(), 'de' ) ? 'de' : 'en',
+			'provider' => Engenty_Think::provider()['name'] ?? null,
+			'privacy'  => (string) get_privacy_policy_url(),
+			'site'     => wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ),
 		);
 	}
 

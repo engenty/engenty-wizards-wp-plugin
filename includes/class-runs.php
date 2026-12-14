@@ -124,6 +124,33 @@ class Engenty_Runs {
 	}
 
 	/**
+	 * Fills the page a run waits on with values known before (an agent's chat): only that page's
+	 * fields, as the person would have typed them; the person still sends the page.
+	 *
+	 * @param string $id     The run.
+	 * @param array  $values Field id => value.
+	 * @return array|null The run's view, or null without the run.
+	 */
+	public static function prefill( $id, array $values ) {
+		$run = self::load( $id );
+		$w   = $run ? Engenty_Packages::get( $run['wizard_id'] ) : null;
+		if ( ! $run || ! $w ) {
+			return null;
+		}
+		$step = self::step_of( $w['definition'], $run['cursor_id'] );
+		if ( $step && 'page' === $step['type'] && 'waiting_input' === $run['status'] ) {
+			$ids   = array_column( (array) ( $step['fields'] ?? array() ), 'id' );
+			$known = array_intersect_key( $values, array_flip( $ids ) );
+			if ( $known ) {
+				$state           = $run['state'];
+				$state['values'] = array_merge( (array) $state['values'], $known );
+				$run             = self::update( $run, array( 'state' => $state ) );
+			}
+		}
+		return self::view( $run, $w );
+	}
+
+	/**
 	 * Writes the run's changes.
 	 *
 	 * @param array $run   The run.
